@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "zone": "example.test.",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "records": [
+    {"name": "@", "type": "A", "target": "192.0.2.14", "inventory_scope": "production"},
+    {"name": "app.example.test.", "type": "CNAME", "target": "Web.Assets.Example.Test.", "inventory_scope": "production"},
+    {"name": "old.example.test", "type": "CNAME", "target": "retired.assets.example.test", "inventory_scope": "production"},
+    {"name": "partial.example.test", "type": "CNAME", "target": "old.assets.example.test", "inventory_scope": "edge"},
+    {"name": "external.example.test", "type": "CNAME", "target": "approved.vendor.test", "external": true},
+    {"name": "unscoped.example.test", "type": "NS", "target": "nameserver.vendor.test"}
+  ]
+}

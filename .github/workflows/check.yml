@@ -1,0 +1,20 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 -m unittest discover -s tests -v
+      - uses: ./
+        id: demo
+        with:
+          zone: tests/fixtures/zone.json
+          inventory: tests/fixtures/inventory.json
+          format: sarif
+      - name: Read the generated report
+        env:
+          REPORT_PATH: ${{ steps.demo.outputs.report }}
+        run: python3 -m json.tool "$REPORT_PATH" > /dev/null

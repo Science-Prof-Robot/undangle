@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-01-01T00:05:00Z",
+  "scopes": [
+    {
+      "id": "production",
+      "complete": true,
+      "targets": [
+        {"type": "A", "target": "192.0.2.14"},
+        {"type": "CNAME", "target": "web.assets.example.test"}
+      ]
+    },
+    {"id": "edge", "complete": false, "targets": []}
+  ]
+}

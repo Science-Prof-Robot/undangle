@@ -1,0 +1,57 @@
+name: Undangle DNS Guard
+description: Compare local DNS and inventory snapshots in CI
+inputs:
+  zone:
+    description: Path to a customer-authorized DNS zone snapshot
+    required: true
+  inventory:
+    description: Path to an owned-resource inventory snapshot
+    required: true
+  format:
+    description: Report format (json or sarif)
+    required: false
+    default: json
+  fail-on-mismatch:
+    description: Fail when a target is absent from a complete scope
+    required: false
+    default: 'false'
+outputs:
+  report:
+    description: Path to the local report
+    value: ${{ steps.reconcile.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: reconcile
+      shell: bash
+      env:
+        DNS_ZONE: ${{ inputs.zone }}
+        DNS_INVENTORY: ${{ inputs.inventory }}
+        DNS_REPORT_FORMAT: ${{ inputs.format }}
+        DNS_FAIL_ON_MISMATCH: ${{ inputs.fail-on-mismatch }}
+      run: |
+        case "$DNS_FAIL_ON_MISMATCH" in
+          true) flags=(--fail-on-mismatch) ;;
+          false) flags=() ;;
+          *) echo 'fail-on-mismatch must be true or false' >&2; exit 2 ;;
+        esac
+
+        case "$DNS_REPORT_FORMAT" in
+          json|sarif) ;;
+          *) echo 'format must be json or sarif' >&2; exit 2 ;;
+        esac
+
+        report_dir=$(mktemp -d "$RUNNER_TEMP/dns-guard.XXXXXXXX")
+        report="$report_dir/report.$DNS_REPORT_FORMAT"
+        status=0
+        python3 "$GITHUB_ACTION_PATH/dns_guard.py" --format "$DNS_REPORT_FORMAT" \
+          "${flags[@]}" -- "$DNS_ZONE" "$DNS_INVENTORY" > "$report" || status=$?
+
+        if (( status > 1 )); then
+          rm -f -- "$report"
+          rmdir -- "$report_dir"
+          exit "$status"
+        fi
+
+        printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"
+        exit "$status"
